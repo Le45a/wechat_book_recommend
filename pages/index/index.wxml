@@ -27,7 +27,8 @@
         <button class="card-action {{favorited ? 'nav-active' : ''}}" bindtap="toggleFavorite">
           <text class="action-icon">{{favorited ? '★' : '☆'}}</text>{{favorited ? '已收藏' : '收藏'}}
         </button>
-        <button class="card-action share-action" open-type="{{currentQuote._id ? 'share' : ''}}" bindtap="checkShare">
+        <button class="card-action divided-action" bindtap="copyQuote">复制</button>
+        <button class="card-action divided-action" open-type="{{currentQuote._id ? 'share' : ''}}" bindtap="checkShare">
           <text class="action-icon">↗</text>分享
         </button>
       </view>
@@ -40,6 +41,7 @@
       <view class="tag">{{item.date}} · {{item.mood}}</view>
       <text class="quote">{{item.quote}}</text>
       <text class="source">——《{{item.bookTitle}}》{{item.author}}</text>
+      <button class="copy-action list-copy" data-quote-index="{{index}}" bindtap="copyQuote">复制</button>
     </view>
   </block>
   <block wx:else>
@@ -62,6 +64,16 @@
   <view class="immersive-shade"></view>
   <view class="immersive-quote"><text class="mood-label">今日 · {{selectedMood}}</text><text class="immersive-text">{{currentQuote.quote}}</text><text class="immersive-source">——《{{currentQuote.book}}》 {{currentQuote.author}}</text><text wx:if="{{showInterpretation}}" class="immersive-interpretation">{{currentQuote.interpretation}}</text></view>
   <view class="mood-rail"><view wx:for="{{moods}}" wx:key="name" class="rail-item {{selectedMood === item.name ? 'rail-active' : ''}}" data-mood="{{item.name}}" bindtap="selectMood"><text class="rail-icon">{{item.icon}}</text><text>{{item.name}}</text></view></view>
-  <view class="immersive-bottom"><text class="big-heart" bindtap="toggleFavorite">{{favorited ? '♥' : '♡'}}</text><view class="gesture-hints"><text>↑ 上滑分享</text><text>↓ 下滑收藏</text></view></view>
+  <view class="immersive-bottom">
+    <view class="immersive-controls">
+      <button class="immersive-action immersive-favorite-action" hover-class="immersive-action-pressed" aria-label="{{favorited ? '取消收藏' : '收藏书摘'}}" bindtap="toggleFavorite">
+        <text class="immersive-heart" aria-hidden="true">{{favorited ? '♥' : '♡'}}</text>
+      </button>
+      <button class="immersive-action immersive-copy-action" hover-class="immersive-action-pressed" aria-label="复制书摘" bindtap="copyQuote">
+        <view class="immersive-copy-icon" aria-hidden="true"></view>
+      </button>
+    </view>
+    <view class="gesture-hints"><text>↑ 上滑分享</text><text>↓ 下滑收藏</text></view>
+  </view>
   <view wx:if="{{settingsOpen}}" class="immersive-settings"><button bindtap="chooseBackground">更换「{{selectedMood}}」背景图片</button><button bindtap="resetBackground">恢复当前心情默认背景</button><view class="setting-line"><text>显示 AI 解读</text><switch checked="{{showInterpretation}}" bindchange="toggleInterpretation" color="#6e8059" /></view></view>
 </view>

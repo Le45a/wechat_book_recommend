@@ -69,6 +69,22 @@ Page({
   checkShare() {
     if (!this.data.currentQuote._id) wx.showToast({ title: '书摘同步后即可分享', icon: 'none' })
   },
+  copyQuote(event) {
+    const { quoteIndex } = event.currentTarget.dataset
+    const item = quoteIndex === undefined ? this.data.currentQuote : this.data.listItems[quoteIndex]
+    const quote = item && item.quote && item.quote.trim()
+    if (!quote) {
+      wx.showToast({ title: '暂无可复制的书摘', icon: 'none' })
+      return
+    }
+
+    const book = item.bookTitle || item.book
+    const source = [book && '《' + book + '》', item.author].filter(Boolean).join(' ')
+    wx.setClipboardData({
+      data: source ? quote + '\n—— ' + source : quote,
+      fail: () => wx.showToast({ title: '复制失败，请重试', icon: 'none' })
+    })
+  },
   onShareAppMessage(event) {
     const quote = this.data.currentQuote
     if (event.from === 'button' && quote._id) {

@@ -187,21 +187,100 @@
 }
 
 .card-action::after,
+.copy-action::after,
+.immersive-action::after,
 .nav-item::after {
   border: 0;
 }
 
-.share-action {
+.divided-action {
   border-left: 1px solid #e4ddd2;
+}
+
+.copy-action {
+  margin: 0;
+  padding: 14rpx 24rpx;
+  font-size: 26rpx;
+}
+
+.list-copy {
+  align-self: flex-end;
+  margin-top: 12rpx;
+  color: #576548;
+}
+
+.immersive-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.immersive-action {
+  flex: 0 0 88rpx;
+  width: 88rpx;
+  min-width: 0;
+  height: 88rpx;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, .84);
+}
+
+.immersive-favorite-action {
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+
+.immersive-copy-action {
+  justify-content: flex-start;
+  padding-left: 8px;
+}
+
+.immersive-action-pressed {
+  background: rgba(255, 255, 255, .12);
+}
+
+.immersive-heart {
+  font-size: 40rpx;
+  line-height: 1;
+  text-shadow: 0 1rpx 4rpx rgba(0, 0, 0, .45);
+}
+
+.immersive-copy-icon {
+  position: relative;
+  width: 30rpx;
+  height: 32rpx;
+  filter: drop-shadow(0 1rpx 4rpx rgba(0, 0, 0, .45));
+}
+
+.immersive-copy-icon::before,
+.immersive-copy-icon::after {
+  content: '';
+  position: absolute;
+  border: 2rpx solid currentColor;
+  border-radius: 4rpx;
+}
+
+.immersive-copy-icon::before {
+  top: 0;
+  left: 0;
+  width: 19rpx;
+  height: 22rpx;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.immersive-copy-icon::after {
+  right: 0;
+  bottom: 0;
+  width: 18rpx;
+  height: 22rpx;
 }
 
 .action-icon {
   font-size: 36rpx;
-}
-
-.big-heart {
-  font-size: 46rpx;
-  color: #b9664b;
 }
 
 .bottom-nav {
@@ -370,15 +449,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22rpx;
+  gap: 6rpx;
   color: rgba(255, 255, 255, .88);
   font-size: 21rpx;
-}
-
-.big-heart {
-  color: #fff;
-  font-size: 52rpx;
-  text-shadow: 0 2rpx 10rpx rgba(0, 0, 0, .3);
 }
 
 .gesture-hints {
