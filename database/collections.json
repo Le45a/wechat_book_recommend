@@ -1,0 +1,18 @@
+{
+  "collections": [
+    {"name":"daily_recommendations","purpose":"每日推荐和历史内容；仅云函数写入"},
+    {"name":"favorites","purpose":"用户收藏；云函数按调用者 OPENID 读写"},
+    {"name":"system_config","purpose":"云端默认背景和应用公开配置"}
+  ],
+  "indexes": [
+    {"collection":"daily_recommendations","fields":{"date":1,"mood":1},"unique":true},
+    {"collection":"daily_recommendations","fields":{"status":1,"date":-1},"unique":false},
+    {"collection":"favorites","fields":{"openid":1,"recommendationId":1},"unique":true},
+    {"collection":"favorites","fields":{"openid":1,"createdAt":-1},"unique":false}
+  ],
+  "security": {
+    "daily_recommendations":"客户端仅可读已发布记录；禁止客户端写入",
+    "favorites":"客户端禁止直接读写，必须调用 favorites 云函数",
+    "system_config":"客户端仅可读公开配置；禁止客户端写入"
+  }
+}

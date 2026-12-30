@@ -1,0 +1,6 @@
+{
+  "name": "wechat-book-recommend-cloudfunctions",
+  "private": true,
+  "scripts": {"deploy:deps": "npm install --omit=dev"},
+  "dependencies": {"wx-server-sdk": "^3.0.1"}
+}
