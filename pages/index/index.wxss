@@ -173,17 +173,21 @@
 }
 
 .card-action {
-  flex: 1;
+  position: relative;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 76rpx;
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 12rpx;
+  gap: 8rpx;
   margin: 0;
   border-radius: 0;
   color: #45443b;
   font-size: 28rpx;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .card-action::after,
@@ -193,7 +197,12 @@
   border: 0;
 }
 
-.divided-action {
+.divided-action::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
   border-left: 1px solid #e4ddd2;
 }
 
@@ -280,7 +289,24 @@
 }
 
 .action-icon {
+  display: flex;
+  flex: 0 0 40rpx;
+  align-items: center;
+  justify-content: center;
+  width: 40rpx;
+  height: 40rpx;
   font-size: 36rpx;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.action-label {
+  line-height: 40rpx;
+  white-space: nowrap;
+}
+
+.card-copy-icon {
+  filter: none;
 }
 
 .bottom-nav {
@@ -324,10 +350,119 @@
   font-size: 34rpx;
 }
 
-.preference-card {
-  flex-direction: row;
+.preference-row {
+  display: flex;
+  min-height: 76rpx;
   align-items: center;
   justify-content: space-between;
+  font-size: 32rpx;
+  line-height: 1.4;
+}
+
+.feedback-card {
+  position: relative;
+}
+
+.feedback-entry {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+.background-note,
+.background-status {
+  color: #68665f;
+  font-size: 24rpx;
+}
+
+.background-gear {
+  position: relative;
+  flex: 0 0 44rpx;
+  width: 44rpx;
+  height: 44rpx;
+  background: currentColor;
+  clip-path: polygon(
+    41% 0, 59% 0, 62% 13%, 71% 17%, 83% 10%, 90% 17%, 83% 29%, 87% 38%,
+    100% 41%, 100% 59%, 87% 62%, 83% 71%, 90% 83%, 83% 90%, 71% 83%, 62% 87%,
+    59% 100%, 41% 100%, 38% 87%, 29% 83%, 17% 90%, 10% 83%, 17% 71%, 13% 62%,
+    0 59%, 0 41%, 13% 38%, 17% 29%, 10% 17%, 17% 10%, 29% 17%, 38% 13%
+  );
+}
+
+.background-gear::after {
+  content: '';
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background: #fbf8f1;
+}
+
+.night-theme .background-gear::after {
+  background: #121212;
+}
+
+.background-note {
+  margin: 8rpx 0 16rpx;
+}
+
+.background-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14rpx 0;
+  border-top: 1px solid #e4ddd2;
+}
+
+.background-preview {
+  flex: 0 0 72rpx;
+  width: 72rpx;
+  height: 54rpx;
+  border-radius: 8rpx;
+  background: #e5ded0;
+}
+
+.background-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.background-action {
+  display: flex;
+  min-height: 76rpx;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8rpx;
+  white-space: nowrap;
+}
+
+.background-reset-slot {
+  flex: 0 0 114rpx;
+}
+
+.background-change {
+  flex-shrink: 0;
+  padding-right: 0;
+  justify-content: flex-end;
+}
+
+.background-change .background-status {
+  font-size: 30rpx;
+}
+
+.night-theme .background-note,
+.night-theme .background-status {
+  color: #b9b5ae;
+}
+
+.night-theme .background-row {
+  border-color: #333;
 }
 
 /* 沉浸阅读：整屏背景，右侧情绪栏固定，内容在左侧形成阅读轴 */
@@ -347,7 +482,53 @@
 .immersive-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(12, 16, 15, .34), rgba(12, 16, 15, .08) 35%, rgba(12, 16, 15, .25) 72%, rgba(12, 16, 15, .48));
+  background: #000;
+  pointer-events: none;
+}
+
+.photo-ink-dark .immersive-shade {
+  background: #fff;
+}
+
+.photo-ink-light .immersive-quote,
+.photo-ink-light .mood-label,
+.photo-ink-light .immersive-source,
+.photo-ink-light .immersive-interpretation,
+.photo-ink-light .immersive-action,
+.photo-ink-light .immersive-bottom,
+.photo-ink-light .rail-item {
+  color: #f3f1ec;
+}
+
+.photo-ink-dark .immersive-quote,
+.photo-ink-dark .mood-label,
+.photo-ink-dark .immersive-source,
+.photo-ink-dark .immersive-interpretation,
+.photo-ink-dark .immersive-action,
+.photo-ink-dark .immersive-bottom,
+.photo-ink-dark .rail-item {
+  color: #242922;
+  text-shadow: none;
+}
+
+.photo-ink-dark .immersive-text,
+.photo-ink-dark .immersive-heart {
+  text-shadow: none;
+}
+
+.photo-ink-dark .immersive-copy-icon {
+  filter: none;
+}
+
+.photo-ink-dark .rail-icon {
+  border-color: rgba(36, 41, 34, .36);
+  background: rgba(255, 255, 255, .28);
+}
+
+.photo-ink-dark .rail-active .rail-icon {
+  border-color: currentColor;
+  background: rgba(255, 255, 255, .55);
+  box-shadow: none;
 }
 
 .immersive-quote {
@@ -459,33 +640,228 @@
   gap: 36rpx;
 }
 
-.immersive-settings {
+.night-theme {
+  background: #000;
+  color: #e5e5e5;
+}
+
+.night-theme .shared-header,
+.night-theme .bottom-nav {
+  background: #08090b;
+  color: #e5e5e5;
+}
+
+.night-theme .shared-header::after {
+  background: linear-gradient(to bottom, #08090b, rgba(8, 9, 11, 0));
+}
+
+.night-theme .page {
+  background:
+    radial-gradient(circle at 12% 17%, var(--night-trace) 0 1px, transparent 2px),
+    radial-gradient(circle at 84% 20%, var(--night-trace) 0 1px, transparent 2px),
+    radial-gradient(ellipse 85% 50% at 100% 17%, var(--night-glow), transparent 76%),
+    radial-gradient(ellipse 75% 42% at 0% 88%, var(--night-trace), transparent 80%),
+    #08090b;
+  color: #e5e5e5;
+}
+
+.night-atmosphere {
   position: absolute;
-  z-index: 3;
-  top: 192rpx;
-  right: 32rpx;
-  width: 340rpx;
-  padding: 24rpx;
-  border: 1px solid rgba(255, 255, 255, .24);
-  border-radius: 20rpx;
-  background: rgba(24, 28, 26, .72);
-  backdrop-filter: blur(12px);
+  inset: 0;
+  pointer-events: none;
+  background: #08090b;
 }
 
-.immersive-settings button {
-  width: 100%;
-  padding: 20rpx 0;
-  border-bottom: 1px solid rgba(255, 255, 255, .18);
-  color: #fff;
-  text-align: left;
-  font-size: 25rpx;
+.night-scene-healing {
+  background:
+    radial-gradient(circle at 20% 25%, var(--night-trace) 0 1px, transparent 2px),
+    radial-gradient(circle at 29% 18%, var(--night-accent) 0 1px, transparent 2px),
+    radial-gradient(ellipse 76% 37% at 8% 22%, var(--night-glow), transparent 76%),
+    #070b08;
 }
 
-.setting-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 22rpx;
-  color: #fff;
-  font-size: 24rpx;
+.night-scene-mist {
+  background:
+    radial-gradient(ellipse 110% 13% at 10% 73%, var(--night-glow), transparent 78%),
+    radial-gradient(ellipse 110% 12% at 100% 86%, var(--night-trace), transparent 90%),
+    linear-gradient(180deg, #101820, #070a10 62%, #0b131a);
+}
+
+.night-scene-solitude {
+  background:
+    radial-gradient(circle at 76% 20%, var(--night-trace) 0 1px, transparent 2px),
+    radial-gradient(circle at 53% 26%, var(--night-trace) 0 1px, transparent 2px),
+    radial-gradient(ellipse 40% 24% at 69% 20%, var(--night-trace), transparent 80%),
+    #090810;
+}
+
+.night-scene-growth {
+  background: radial-gradient(ellipse 80% 34% at 50% 88%, var(--night-glow), transparent 86%), #07100b;
+}
+
+.night-scene-courage {
+  background: radial-gradient(ellipse 82% 24% at 72% 78%, var(--night-glow), transparent 85%), #100b0c;
+}
+
+.night-scene-calm {
+  background: radial-gradient(ellipse 90% 30% at 40% 84%, var(--night-trace), transparent 88%), #060e12;
+}
+
+.night-ridge,
+.night-ripples {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 23%;
+}
+
+.night-ridge {
+  background: linear-gradient(to bottom, var(--night-trace), #100b0c 88%);
+  clip-path: polygon(0 75%, 14% 61%, 23% 63%, 40% 40%, 48% 55%, 67% 6%, 80% 45%, 89% 41%, 100% 56%, 100% 100%, 0 100%);
+}
+
+.night-ripples {
+  left: 8%;
+  right: 8%;
+  bottom: 9%;
+  height: 18%;
+  border-radius: 50%;
+  background: repeating-linear-gradient(to bottom, transparent 0 17rpx, var(--night-trace) 17rpx 18rpx, transparent 18rpx 27rpx);
+}
+
+.night-moon {
+  position: absolute;
+  top: 20%;
+  left: 14%;
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 50%;
+  box-shadow: inset 10rpx -5rpx 0 var(--night-accent);
+  opacity: .43;
+  transform: rotate(-16deg);
+}
+
+.night-scene-solitude .night-moon {
+  left: 65%;
+  width: 44rpx;
+  height: 44rpx;
+  background: var(--night-accent);
+  box-shadow: 0 0 24rpx var(--night-glow);
+}
+
+.night-bird {
+  position: absolute;
+  top: 24%;
+  left: 40%;
+  width: 28rpx;
+  height: 12rpx;
+  color: var(--night-accent);
+  opacity: .28;
+  transform: rotate(-12deg);
+}
+
+.night-bird::before,
+.night-bird::after {
+  content: '';
+  position: absolute;
+  top: 2rpx;
+  width: 52%;
+  height: 8rpx;
+  border-top: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.night-bird::before {
+  left: 0;
+  transform: rotate(20deg);
+}
+
+.night-bird::after {
+  right: 0;
+  transform: rotate(-20deg);
+}
+
+.night-bird-distant {
+  top: 22%;
+  left: 47%;
+  transform: rotate(-12deg) scale(.65);
+  opacity: .19;
+}
+
+.night-forest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 21%;
+  background: linear-gradient(to bottom, var(--night-trace), transparent 92%);
+  clip-path: polygon(0 66%, 5% 48%, 3% 48%, 9% 17%, 14% 48%, 12% 48%, 17% 68%, 21% 58%, 19% 58%, 24% 30%, 30% 58%, 27% 58%, 32% 75%, 44% 80%, 55% 77%, 60% 61%, 58% 61%, 65% 30%, 71% 61%, 68% 61%, 74% 73%, 81% 51%, 78% 51%, 86% 10%, 93% 51%, 90% 51%, 97% 68%, 100% 61%, 100% 100%, 0 100%);
+}
+
+.night-theme .mode-switch,
+.night-theme .mood-chip,
+.night-theme .quote-card {
+  background: #121212;
+  border-color: #333;
+}
+
+.night-theme .switch-item,
+.night-theme .date-row,
+.night-theme .intro,
+.night-theme .source,
+.night-theme .nav-item {
+  color: #bcbcbc;
+}
+
+.night-theme .date,
+.night-theme .card-action {
+  color: #d5d2cb;
+}
+
+.night-theme .quote,
+.night-theme .immersive-text,
+.night-theme .shared-header .brand {
+  color: #d9d6cf;
+}
+
+.night-theme .immersive-source {
+  color: #b9b5ae;
+}
+
+.night-theme .immersive-interpretation {
+  color: #aaa7a0;
+}
+
+.night-theme .switch-item.active,
+.night-theme .mood-chip.selected,
+.night-theme .tag {
+  background: var(--night-accent);
+  color: #121212;
+}
+
+.night-theme .card-interpretation {
+  background: #1b1b1b;
+  color: #d4d4d4;
+}
+
+.night-theme .interpretation-label,
+.night-theme .list-copy,
+.night-theme .nav-active,
+.night-theme .mood-label,
+.night-theme .rail-active {
+  color: var(--night-accent);
+}
+
+.night-theme .interpretation-label,
+.night-theme .card-footer,
+.night-theme .divided-action::before,
+.night-theme .bottom-nav {
+  border-color: #333;
+}
+
+.night-theme .rail-active .rail-icon {
+  border-color: var(--night-accent);
+  background: #171717;
+  box-shadow: none;
 }

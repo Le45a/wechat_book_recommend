@@ -7,6 +7,59 @@ const defaultBackgrounds = {
   平静: '/assets/backgrounds/calm.svg'
 }
 
+const defaultPhotoContrast = { ink: 'light', shade: 0.62 }
+// Packaged SVGs have a preset for devices that cannot sample SVG pixels.
+const defaultMoodContrast = {
+  治愈: { ink: 'light', shade: 0.54 },
+  迷茫: { ink: 'light', shade: 0.58 },
+  孤独: { ink: 'light', shade: 0.47 },
+  成长: { ink: 'dark', shade: 0.67 },
+  勇气: { ink: 'light', shade: 0.60 },
+  平静: { ink: 'dark', shade: 0.61 }
+}
+
+function measurePhotoContrast(canvas, image, viewportRatio) {
+  const { width, height } = canvas
+  // Sample the same centered cover crop that appears on screen.
+  const cropWidth = Math.min(image.width, image.height * viewportRatio)
+  const cropHeight = Math.min(image.height, image.width / viewportRatio)
+  const context = canvas.getContext('2d')
+  context.fillStyle = '#151815'
+  context.fillRect(0, 0, width, height)
+  context.drawImage(image,
+    (image.width - cropWidth) / 2, (image.height - cropHeight) / 2, cropWidth, cropHeight,
+    0, 0, width, height)
+  const { data } = context.getImageData(0, 0, width, height)
+
+  let quoteBrightness = 0
+  let quotePixels = 0
+  let darkestChannel = 255
+  let brightestChannel = 0
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const i = (y * width + x) * 4
+      const r = data[i]
+      const g = data[i + 1]
+      const b = data[i + 2]
+      darkestChannel = Math.min(darkestChannel, r, g, b)
+      brightestChannel = Math.max(brightestChannel, r, g, b)
+      if (x >= width * 0.07 && x < width * 0.8 && y >= height * 0.28 && y < height * 0.63) {
+        quoteBrightness += 0.2126 * r + 0.7152 * g + 0.0722 * b
+        quotePixels += 1
+      }
+    }
+  }
+
+  const darkInk = quoteBrightness / quotePixels >= 155
+  const neededShade = darkInk
+    ? (175 - darkestChannel) / (255 - darkestChannel)
+    : 1 - 103 / brightestChannel
+  return {
+    ink: darkInk ? 'dark' : 'light',
+    shade: Math.min(0.74, Math.max(0.2, neededShade + 0.04))
+  }
+}
+
 const quotes = {
   治愈: { quote: '慢慢来，很多事情自会变好。', book: '小王子', author: '圣埃克苏佩里', interpretation: '给自己一点时间，答案会慢慢出现。' },
   迷茫: { quote: '迷茫不是停下，而是在寻找方向。', book: '月亮与六便士', author: '毛姆', interpretation: '暂时看不清，也不代表走错了。' },
@@ -19,6 +72,15 @@ const quotes = {
 Page({
   data: {
     mode: 'standard',
+    nightMode: false,
+    nightColors: {
+      治愈: '#a8bf94',
+      迷茫: '#9bb6d3',
+      孤独: '#b7a2d3',
+      成长: '#a5c8a3',
+      勇气: '#dcab87',
+      平静: '#91c6c4'
+    },
     activeTab: 'today',
     tabs: [
       { id: 'today', icon: '▦', label: '今日' },
@@ -34,16 +96,19 @@ Page({
     currentQuote: quotes.治愈,
     dailyQuotes: {},
     currentBackground: `url("${defaultBackgrounds.治愈}") center / cover no-repeat`,
+    photoContrast: defaultPhotoContrast,
     showInterpretation: true,
     favorited: false,
     favoriteStates: {},
-    settingsOpen: false,
+    backgroundConfigOpen: false,
+    backgroundOptions: [],
     dateLabel: ''
   },
   async onLoad(options = {}) {
     const savedMode = wx.getStorageSync('view-mode')
     this.setData({
       mode: !options.quoteId && savedMode === 'immersive' ? 'immersive' : 'standard',
+      nightMode: wx.getStorageSync('night-mode') === true,
       showInterpretation: !wx.getStorageSync('hide-interpretation')
     })
     this.loadBackground()
@@ -59,9 +124,8 @@ Page({
         currentQuote: { ...quote, book: quote.bookTitle },
         selectedMood: quote.mood,
         sharedDate: quote.date,
-        currentBackground: this.getBackground(quote.mood),
         favorited: !!this.data.favoriteStates[quote._id]
-      })
+      }, () => this.loadBackground())
     } catch (error) {
       wx.showToast({ title: '分享的书摘暂不可用', icon: 'none' })
     }
@@ -131,14 +195,45 @@ Page({
       selectedMood: mood,
       sharedDate: '',
       currentQuote: { ...quote, book: quote.bookTitle || quote.book },
-      currentBackground: this.getBackground(mood),
       favorited: !!this.data.favoriteStates[quote._id]
-    })
+    }, () => this.loadBackground())
   },
-  getBackground(mood) { const localPath = wx.getStorageSync('mood-bg-' + mood); const image = localPath || defaultBackgrounds[mood]; return `url("${image}") center / cover no-repeat` },
-  loadBackground() { this.setData({ currentBackground: this.getBackground(this.data.selectedMood) }) },
+  loadBackground() {
+    const mood = this.data.selectedMood
+    const customPath = wx.getStorageSync('mood-bg-' + mood)
+    const imagePath = customPath || defaultBackgrounds[mood]
+    const request = (this.backgroundRequest || 0) + 1
+    this.backgroundRequest = request
+    this.setData({
+      currentBackground: `#151815 url("${imagePath}") center / cover no-repeat`,
+      photoContrast: customPath ? defaultPhotoContrast : (defaultMoodContrast[mood] || defaultPhotoContrast)
+    })
+    if (this.data.mode !== 'immersive' || this.data.nightMode || !wx.createOffscreenCanvas) return
+
+    try {
+      const { windowWidth, windowHeight } = wx.getWindowInfo()
+      const viewportRatio = windowWidth / windowHeight
+      const canvas = wx.createOffscreenCanvas({ type: '2d', width: 48, height: 80 })
+      const image = canvas.createImage()
+      image.onload = () => {
+        if (request !== this.backgroundRequest || this.data.mode !== 'immersive' || this.data.nightMode) return
+        try {
+          this.setData({ photoContrast: measurePhotoContrast(canvas, image, viewportRatio) })
+        } catch (error) {
+          // Keep the high-contrast fallback when pixel sampling is unavailable.
+        }
+      }
+      image.src = imagePath
+    } catch (error) {
+      // Some runtimes cannot decode the background in an offscreen canvas.
+    }
+  },
   setStandard() { this.setData({ mode: 'standard' }); wx.setStorageSync('view-mode', 'standard') },
-  setImmersive() { this.setData({ mode: 'immersive' }); wx.setStorageSync('view-mode', 'immersive') },
+  setImmersive() {
+    if (this.data.mode === 'immersive') return
+    this.setData({ mode: 'immersive' }, () => this.loadBackground())
+    wx.setStorageSync('view-mode', 'immersive')
+  },
   async toggleFavorite() {
     const id = this.data.currentQuote._id
     if (!id) return wx.showToast({ title: '内容尚未同步', icon: 'none' })
@@ -158,9 +253,80 @@ Page({
       this.favoritePending = false
     }
   },
+  toggleNightMode(event) {
+    const nightMode = event.detail.value
+    this.setData({ nightMode }, () => {
+      if (this.data.mode === 'immersive') this.loadBackground()
+    })
+    wx.setStorageSync('night-mode', nightMode)
+  },
   toggleInterpretation(e) { this.setData({ showInterpretation: e.detail.value }); wx.setStorageSync('hide-interpretation', !e.detail.value) },
-  openSettings() { this.setData({ settingsOpen: true, mode: 'immersive' }) },
-  closeSettings() { this.setData({ settingsOpen: false }) },
-  chooseBackground() { wx.chooseMedia({ count: 1, mediaType: ['image'], sizeType: ['compressed'], sourceType: ['album', 'camera'], success: (res) => { const path = res.tempFiles[0].tempFilePath; const savedPath = `${wx.env.USER_DATA_PATH}/mood-${this.data.selectedMood}-${Date.now()}.jpg`; wx.saveFile({ tempFilePath: path, filePath: savedPath, success: (saved) => { wx.setStorageSync('mood-bg-' + this.data.selectedMood, saved.savedFilePath); this.loadBackground(); wx.showToast({ title: '已保存到本地', icon: 'success' }) }, fail: () => wx.showToast({ title: '图片保存失败', icon: 'none' }) }) } }) },
-  resetBackground() { wx.removeStorageSync('mood-bg-' + this.data.selectedMood); this.loadBackground(); wx.showToast({ title: '已恢复默认', icon: 'success' }) }
+  toggleBackgroundConfig() {
+    const backgroundConfigOpen = !this.data.backgroundConfigOpen
+    if (backgroundConfigOpen) this.loadBackgroundOptions()
+    this.setData({ backgroundConfigOpen })
+  },
+  loadBackgroundOptions() {
+    const backgroundOptions = this.data.moods.map(({ name }) => {
+      const localPath = wx.getStorageSync('mood-bg-' + name)
+      return { name, custom: !!localPath, image: localPath || defaultBackgrounds[name] }
+    })
+    this.setData({ backgroundOptions })
+  },
+  chooseBackground(event) {
+    const { mood } = event.currentTarget.dataset
+    if (!defaultBackgrounds[mood]) return
+    const key = 'mood-bg-' + mood
+    const fs = wx.getFileSystemManager()
+    const showError = () => wx.showToast({ title: '图片保存失败', icon: 'none' })
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sizeType: ['compressed'],
+      sourceType: ['album', 'camera'],
+      success: ({ tempFiles }) => {
+        fs.saveFile({
+          tempFilePath: tempFiles[0].tempFilePath,
+          success: ({ savedFilePath }) => {
+            let previous
+            try {
+              previous = wx.getStorageSync(key)
+              wx.setStorageSync(key, savedFilePath)
+            } catch (error) {
+              fs.unlink({ filePath: savedFilePath })
+              showError()
+              return
+            }
+            if (previous && previous !== savedFilePath) fs.unlink({ filePath: previous })
+            this.loadBackgroundOptions()
+            this.loadBackground()
+            wx.showToast({ title: '已保存到本地', icon: 'success' })
+          },
+          fail: showError
+        })
+      },
+      fail: (error) => {
+        if (!/cancel/i.test(error.errMsg || '')) {
+          wx.showToast({ title: '无法选择图片', icon: 'none' })
+        }
+      }
+    })
+  },
+  resetBackground(event) {
+    const { mood } = event.currentTarget.dataset
+    if (!defaultBackgrounds[mood]) return
+    const key = 'mood-bg-' + mood
+    let previous
+    try {
+      previous = wx.getStorageSync(key)
+      wx.removeStorageSync(key)
+    } catch (error) {
+      wx.showToast({ title: '恢复默认失败', icon: 'none' })
+      return
+    }
+    if (previous) wx.getFileSystemManager().unlink({ filePath: previous })
+    this.loadBackgroundOptions()
+    this.loadBackground()
+    wx.showToast({ title: '已恢复默认', icon: 'success' })
+  }
 })

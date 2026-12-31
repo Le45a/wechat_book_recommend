@@ -1,9 +1,26 @@
+<page-meta page-style="{{nightMode ? 'background-color: #000;' : ''}}"></page-meta>
+<wxs module="night">
+  function palette(accent) {
+    var color = accent || '#a8bf94'
+    return '--night-accent:' + color + ';--night-glow:' + color + '38;--night-trace:' + color + '2e;'
+  }
+  var scenes = {
+    '治愈': 'healing',
+    '迷茫': 'mist',
+    '孤独': 'solitude',
+    '成长': 'growth',
+    '勇气': 'courage',
+    '平静': 'calm'
+  }
+  module.exports = { palette: palette, scenes: scenes }
+</wxs>
+<view class="{{nightMode ? 'night-theme' : ''}}" style="{{nightMode ? night.palette(nightColors[selectedMood]) : ''}}">
 <view class="shared-header">
   <view class="mode-switch">
     <text class="switch-item {{mode === 'standard' ? 'active' : ''}}" bindtap="setStandard">标准</text>
     <text class="switch-item {{mode === 'immersive' ? 'active' : ''}}" bindtap="setImmersive">沉浸</text>
   </view>
-  <text class="brand" bindtap="{{mode === 'immersive' ? 'openSettings' : ''}}">书间一刻</text>
+  <text class="brand">书间一刻</text>
 </view>
 
 <view wx:if="{{mode === 'standard'}}" class="page">
@@ -25,11 +42,16 @@
       </view>
       <view class="card-footer">
         <button class="card-action {{favorited ? 'nav-active' : ''}}" bindtap="toggleFavorite">
-          <text class="action-icon">{{favorited ? '★' : '☆'}}</text>{{favorited ? '已收藏' : '收藏'}}
+          <text class="action-icon" aria-hidden="true">{{favorited ? '★' : '☆'}}</text>
+          <text class="action-label">{{favorited ? '已收藏' : '收藏'}}</text>
         </button>
-        <button class="card-action divided-action" bindtap="copyQuote">复制</button>
+        <button class="card-action divided-action" bindtap="copyQuote">
+          <view class="action-icon" aria-hidden="true"><view class="immersive-copy-icon card-copy-icon"></view></view>
+          <text class="action-label">复制</text>
+        </button>
         <button class="card-action divided-action" open-type="{{currentQuote._id ? 'share' : ''}}" bindtap="checkShare">
-          <text class="action-icon">↗</text>分享
+          <text class="action-icon" aria-hidden="true">↗</text>
+          <text class="action-label">分享</text>
         </button>
       </view>
     </view>
@@ -46,9 +68,48 @@
   </block>
   <block wx:else>
     <view class="date">我的</view>
-    <view class="quote-card preference-card">
-      <text>显示 AI 解读</text>
-      <switch checked="{{showInterpretation}}" bindchange="toggleInterpretation" color="#6e8059" />
+    <view class="quote-card">
+      <view class="preference-row">
+        <text>显示 AI 解读</text>
+        <switch checked="{{showInterpretation}}" bindchange="toggleInterpretation" color="#6e8059" />
+      </view>
+    </view>
+    <view class="quote-card">
+      <view class="preference-row">
+        <text>夜间模式</text>
+        <switch checked="{{nightMode}}" bindchange="toggleNightMode" color="#6e8059" />
+      </view>
+    </view>
+    <view class="quote-card">
+      <view class="preference-row" bindtap="toggleBackgroundConfig" aria-role="button" aria-expanded="{{backgroundConfigOpen}}">
+        <text>自定义沉浸背景</text>
+        <view class="background-status background-gear" aria-hidden="true"></view>
+      </view>
+      <block wx:if="{{backgroundConfigOpen}}">
+        <text class="background-note">图片仅保存在本机，用于日间沉浸模式。</text>
+        <view wx:for="{{backgroundOptions}}" wx:key="name" class="background-row">
+          <image class="background-preview" src="{{item.image}}" mode="aspectFill" />
+          <view class="background-label">
+            <text>{{item.name}}</text>
+            <text class="background-status">{{item.custom ? '自定义' : '默认'}}</text>
+          </view>
+          <view class="background-reset-slot">
+            <view wx:if="{{item.custom}}" class="background-action" aria-role="button" data-mood="{{item.name}}" bindtap="resetBackground">
+              <text class="background-status">恢复默认</text>
+            </view>
+          </view>
+          <view class="background-action background-change" aria-role="button" data-mood="{{item.name}}" bindtap="chooseBackground">
+            <text class="background-status">更换 ›</text>
+          </view>
+        </view>
+      </block>
+    </view>
+    <view class="quote-card feedback-card">
+      <view class="preference-row">
+        <text aria-hidden="true">意见反馈</text>
+        <text class="background-status" aria-hidden="true">›</text>
+      </view>
+      <button class="feedback-entry" open-type="feedback" aria-label="意见反馈"></button>
     </view>
   </block>
 
@@ -60,8 +121,18 @@
   </view>
 </view>
 
-<view wx:if="{{mode === 'immersive'}}" class="immersive-page" style="background: {{currentBackground}}">
-  <view class="immersive-shade"></view>
+<view wx:if="{{mode === 'immersive'}}" class="immersive-page {{nightMode ? '' : 'photo-ink-' + photoContrast.ink}}" style="background: {{nightMode ? '#000' : currentBackground}}">
+  <view wx:if="{{!nightMode}}" class="immersive-shade" style="opacity: {{photoContrast.shade}}"></view>
+  <view wx:else class="night-atmosphere night-scene-{{night.scenes[selectedMood] || 'healing'}}" aria-hidden="true">
+    <view wx:if="{{selectedMood === '治愈' || selectedMood === '孤独'}}" class="night-moon"></view>
+    <block wx:if="{{selectedMood === '治愈'}}">
+      <view class="night-bird"></view>
+      <view class="night-bird night-bird-distant"></view>
+    </block>
+    <view wx:if="{{selectedMood === '成长'}}" class="night-forest"></view>
+    <view wx:if="{{selectedMood === '勇气'}}" class="night-ridge"></view>
+    <view wx:if="{{selectedMood === '平静'}}" class="night-ripples"></view>
+  </view>
   <view class="immersive-quote"><text class="mood-label">今日 · {{selectedMood}}</text><text class="immersive-text">{{currentQuote.quote}}</text><text class="immersive-source">——《{{currentQuote.book}}》 {{currentQuote.author}}</text><text wx:if="{{showInterpretation}}" class="immersive-interpretation">{{currentQuote.interpretation}}</text></view>
   <view class="mood-rail"><view wx:for="{{moods}}" wx:key="name" class="rail-item {{selectedMood === item.name ? 'rail-active' : ''}}" data-mood="{{item.name}}" bindtap="selectMood"><text class="rail-icon">{{item.icon}}</text><text>{{item.name}}</text></view></view>
   <view class="immersive-bottom">
@@ -75,5 +146,5 @@
     </view>
     <view class="gesture-hints"><text>↑ 上滑分享</text><text>↓ 下滑收藏</text></view>
   </view>
-  <view wx:if="{{settingsOpen}}" class="immersive-settings"><button bindtap="chooseBackground">更换「{{selectedMood}}」背景图片</button><button bindtap="resetBackground">恢复当前心情默认背景</button><view class="setting-line"><text>显示 AI 解读</text><switch checked="{{showInterpretation}}" bindchange="toggleInterpretation" color="#6e8059" /></view></view>
+</view>
 </view>
